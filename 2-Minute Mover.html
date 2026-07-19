@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<!-- saved from url=(0055)file:///C:/Users/msdia/Downloads/2-minute-mover(1).html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2-Minute Mover</title>
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+<link href="./2-Minute Mover_files/css2" rel="stylesheet">
+<style>
+  :root{
+    --bg-yellow: #FFD100;
+    --bg-yellow-deep: #FFC400;
+    --bg-card: #2B1B10;
+    --bg-card-lit: #3D2817;
+    --coral: #FF5C4D;
+    --coral-dim: #C94539;
+    --yellow: #FFD23F;
+    --mint: #6BCB9E;
+    --text-light: #FFF6E0;
+    --text-dim: #C9B49A;
+    --text-on-yellow: #3A2410;
+    --text-on-yellow-dim: #6B4E2E;
+    --wobble-shadow: rgba(255,92,77,0.35);
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+
+  html,body{
+    background:var(--bg-yellow);
+    color:var(--text-on-yellow);
+    font-family:'Work Sans',sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  body{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:32px 20px 60px;
+    background:
+      radial-gradient(circle at 15% 8%, rgba(255,255,255,0.25), transparent 40%),
+      radial-gradient(circle at 85% 92%, rgba(255,196,0,0.4), transparent 40%),
+      var(--bg-yellow);
+  }
+
+  .wrap{ width:100%; max-width:440px; position:relative; z-index:1; }
+
+  .sunflower-field{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    overflow:hidden;
+    pointer-events:none;
+  }
+
+  .sunflower-field .deco{
+    position:absolute;
+    filter:drop-shadow(0 6px 10px rgba(58,36,16,0.12));
+  }
+
+  .deco-1{ width:150px; height:150px; top:-40px; left:-45px; transform:rotate(-12deg); opacity:0.9; }
+  .deco-2{ width:100px; height:100px; top:60px; right:-30px; transform:rotate(18deg); opacity:0.7; }
+  .deco-4{ width:130px; height:130px; bottom:-40px; right:-35px; transform:rotate(-20deg); opacity:0.85; }
+
+  /* Frames the card itself — sits above the card, visible for real visual punch */
+  .card-frame{ position:relative; }
+
+  .card-deco{
+    position:absolute;
+    z-index:2;
+    pointer-events:none;
+    filter:drop-shadow(0 5px 10px rgba(58,36,16,0.25));
+  }
+
+  .card-deco.tl{ width:58px; height:58px; top:-22px; left:-18px; transform:rotate(-18deg); }
+  .card-deco.tr{ width:50px; height:50px; top:-16px; right:-20px; transform:rotate(16deg); }
+  .card-deco.bl{ width:54px; height:54px; bottom:-18px; left:-16px; transform:rotate(10deg); }
+  .card-deco.br{ width:62px; height:62px; bottom:-24px; right:-18px; transform:rotate(-24deg); }
+
+  .header-flower{
+    width:44px;
+    height:44px;
+    display:inline-block;
+    vertical-align:middle;
+    transform:rotate(-10deg);
+    margin-left:4px;
+  }
+
+  header{ text-align:center; margin-bottom:28px; }
+
+  .eyebrow{
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--text-on-yellow-dim);
+    font-weight:600;
+  }
+
+  h1{
+    font-family:'Baloo 2',sans-serif;
+    font-weight:800;
+    font-size:clamp(32px,8vw,42px);
+    line-height:1.05;
+    margin-top:6px;
+    color:var(--text-on-yellow);
+  }
+
+  h1 span{ color:var(--coral); }
+
+  .tagline{
+    color:var(--text-on-yellow-dim);
+    font-size:14.5px;
+    margin-top:8px;
+    max-width:320px;
+    margin-left:auto;
+    margin-right:auto;
+  }
+
+  /* --- Main card --- */
+  .card{
+    background:var(--bg-card);
+    border-radius:28px;
+    padding:30px 26px 26px;
+    position:relative;
+    overflow:hidden;
+    box-shadow:0 20px 50px -20px rgba(0,0,0,0.5);
+  }
+
+  .card::before{
+    content:"";
+    position:absolute;
+    top:-60px; right:-60px;
+    width:160px; height:160px;
+    background:radial-gradient(circle,var(--yellow) 0%,transparent 70%);
+    opacity:0.12;
+    border-radius:50%;
+  }
+
+  /* Blob timer ring */
+  .blob-stage{
+    position:relative;
+    width:220px;
+    height:220px;
+    margin:0 auto 22px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .blob-svg{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    transition:transform 0.4s ease;
+  }
+
+  .blob-svg path{
+    fill:var(--bg-card-lit);
+    stroke:var(--coral);
+    stroke-width:3;
+    transition:stroke 0.3s ease, fill 0.3s ease;
+  }
+
+  .blob-stage.active .blob-svg{
+    animation:wobble 2.6s ease-in-out infinite;
+  }
+
+  @keyframes wobble{
+    0%,100%{ transform:rotate(0deg) scale(1); }
+    25%{ transform:rotate(2deg) scale(1.02); }
+    50%{ transform:rotate(-1deg) scale(0.99); }
+    75%{ transform:rotate(1.5deg) scale(1.01); }
+  }
+
+  .blob-content{
+    position:relative;
+    z-index:2;
+    text-align:center;
+  }
+
+  .timer-display{
+    font-family:'Baloo 2',sans-serif;
+    font-size:52px;
+    font-weight:700;
+    color:var(--text-light);
+    line-height:1;
+  }
+
+  .timer-sub{
+    font-size:12px;
+    color:var(--text-dim);
+    text-transform:uppercase;
+    letter-spacing:0.1em;
+    margin-top:4px;
+  }
+
+  .challenge-box{
+    text-align:center;
+    margin-bottom:22px;
+    min-height:70px;
+  }
+
+  .challenge-label{
+    font-size:11px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--mint);
+    font-weight:600;
+    margin-bottom:6px;
+  }
+
+  .challenge-text{
+    font-family:'Baloo 2',sans-serif;
+    font-size:22px;
+    font-weight:600;
+    line-height:1.25;
+    color:var(--text-light);
+  }
+
+  .motivation-text{
+    text-align:center;
+    font-size:14px;
+    color:var(--yellow);
+    font-weight:600;
+    min-height:20px;
+    margin-bottom:20px;
+    transition:opacity 0.3s ease;
+  }
+
+  .btn-row{
+    display:flex;
+    gap:10px;
+  }
+
+  button{
+    font-family:'Work Sans',sans-serif;
+    border:none;
+    cursor:pointer;
+    border-radius:16px;
+    font-weight:600;
+    transition:transform 0.15s ease, filter 0.15s ease;
+  }
+
+  button:active{ transform:scale(0.96); }
+
+  .btn-main{
+    flex:1;
+    background:var(--coral);
+    color:#fff;
+    font-size:17px;
+    padding:16px;
+    font-family:'Baloo 2',sans-serif;
+    font-weight:700;
+    box-shadow:0 8px 20px -6px var(--wobble-shadow);
+  }
+
+  .btn-main:hover{ filter:brightness(1.08); }
+
+  .btn-secondary{
+    background:transparent;
+    color:var(--text-dim);
+    border:1.5px solid rgba(255,255,255,0.14);
+    padding:16px 18px;
+    font-size:14px;
+  }
+
+  .btn-secondary:hover{ color:var(--text-light); border-color:rgba(255,255,255,0.3); }
+
+  /* Streak footer */
+  .streak-bar{
+    margin-top:18px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background:var(--bg-card);
+    border-radius:20px;
+    padding:16px 20px;
+  }
+
+  .streak-item{ text-align:center; flex:1; }
+
+  .streak-num{
+    font-family:'Baloo 2',sans-serif;
+    font-size:22px;
+    font-weight:700;
+    color:var(--yellow);
+  }
+
+  .streak-label{
+    font-size:10.5px;
+    color:var(--text-dim);
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    margin-top:2px;
+  }
+
+  .divider{
+    width:1px;
+    height:32px;
+    background:rgba(255,255,255,0.1);
+  }
+
+  footer{
+    margin-top:22px;
+    text-align:center;
+  }
+
+  .settings-toggle{
+    background:none;
+    border:none;
+    color:var(--text-on-yellow-dim);
+    font-size:13px;
+    cursor:pointer;
+    padding:8px;
+  }
+
+  .settings-toggle:hover{ color:var(--text-on-yellow); }
+
+  .settings-panel{
+    display:none;
+    background:var(--bg-card);
+    border-radius:20px;
+    padding:20px;
+    margin-top:12px;
+    text-align:left;
+  }
+
+  .settings-panel.open{ display:block; }
+
+  .settings-row{
+    margin-bottom:16px;
+  }
+
+  .settings-row:last-child{ margin-bottom:0; }
+
+  .settings-row label{
+    font-size:12px;
+    color:var(--text-dim);
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    font-weight:600;
+    display:block;
+    margin-bottom:8px;
+  }
+
+  .chip-group{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+
+  .chip{
+    background:var(--bg-card-lit);
+    border:1.5px solid rgba(255,255,255,0.1);
+    color:var(--text-dim);
+    padding:8px 14px;
+    border-radius:100px;
+    font-size:13px;
+    cursor:pointer;
+  }
+
+  .chip.selected{
+    background:var(--coral);
+    border-color:var(--coral);
+    color:#fff;
+  }
+
+  .chip.disabled{
+    opacity:0.35;
+    cursor:not-allowed;
+    text-decoration:line-through;
+  }
+
+  .auto-note{
+    font-size:11.5px;
+    color:var(--text-dim);
+    margin-top:8px;
+    line-height:1.4;
+  }
+
+  .health-row{
+    display:flex;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+
+  .health-check{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    font-size:13px;
+    color:var(--text-light);
+    cursor:pointer;
+  }
+
+  .health-check input{
+    width:16px;
+    height:16px;
+    accent-color:var(--coral);
+    cursor:pointer;
+  }
+
+  .length-options{ display:flex; gap:8px; }
+  .length-options .chip{ flex:1; text-align:center; }
+
+  .age-slider{
+    -webkit-appearance:none;
+    appearance:none;
+    width:100%;
+    height:6px;
+    border-radius:100px;
+    background:rgba(255,255,255,0.12);
+    outline:none;
+    cursor:pointer;
+  }
+
+  .age-slider::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    appearance:none;
+    width:20px;
+    height:20px;
+    border-radius:50%;
+    background:var(--coral);
+    border:3px solid var(--text-light);
+    cursor:pointer;
+    box-shadow:0 2px 8px rgba(0,0,0,0.3);
+  }
+
+  .age-slider::-moz-range-thumb{
+    width:20px;
+    height:20px;
+    border-radius:50%;
+    background:var(--coral);
+    border:3px solid var(--text-light);
+    cursor:pointer;
+    box-shadow:0 2px 8px rgba(0,0,0,0.3);
+  }
+
+  .celebrate-text{
+    display:none;
+    text-align:center;
+    font-family:'Baloo 2',sans-serif;
+    font-size:20px;
+    font-weight:700;
+    color:var(--mint);
+    margin-bottom:16px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .blob-stage.active .blob-svg{ animation:none; }
+  }
+
+  @media (max-width:400px){
+    .card{ padding:24px 18px 20px; }
+    .blob-stage{ width:190px; height:190px; }
+    .timer-display{ font-size:44px; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="sunflower" viewBox="0 0 100 100">
+    <g>
+      <ellipse cx="50" cy="18" rx="9" ry="19" fill="#FFC72C" transform="rotate(0 50 50)"></ellipse>
+      <ellipse cx="50" cy="18" rx="9" ry="19" fill="#FFC72C" transform="rotate(45 50 50)"></ellipse>
+      <ellipse cx="50" cy="18" rx="9" ry="19" fill="#FFC72C" transform="rotate(90 50 50)"></ellipse>
+      <ellipse cx="50" cy="18" rx="9" ry="19" fill="#FFC72C" transform="rotate(135 50 50)"></ellipse>
+      <ellipse cx="50" cy="18" rx="9" ry="19" fill="#FFC72C" transform="rotate(180 50 50)"></ellipse>
+      <ellipse cx="50" cy="18" rx="9" ry="19" fill="#FFC72C" transform="rotate(225 50 50)"></ellipse>
+      <ellipse cx="50" cy="18" rx="9" ry="19" fill="#FFC72C" transform="rotate(270 50 50)"></ellipse>
+      <ellipse cx="50" cy="18" rx="9" ry="19" fill="#FFC72C" transform="rotate(315 50 50)"></ellipse>
+      <ellipse cx="50" cy="20" rx="6" ry="13" fill="#FFA928" transform="rotate(22.5 50 50)"></ellipse>
+      <ellipse cx="50" cy="20" rx="6" ry="13" fill="#FFA928" transform="rotate(67.5 50 50)"></ellipse>
+      <ellipse cx="50" cy="20" rx="6" ry="13" fill="#FFA928" transform="rotate(112.5 50 50)"></ellipse>
+      <ellipse cx="50" cy="20" rx="6" ry="13" fill="#FFA928" transform="rotate(157.5 50 50)"></ellipse>
+      <ellipse cx="50" cy="20" rx="6" ry="13" fill="#FFA928" transform="rotate(202.5 50 50)"></ellipse>
+      <ellipse cx="50" cy="20" rx="6" ry="13" fill="#FFA928" transform="rotate(247.5 50 50)"></ellipse>
+      <ellipse cx="50" cy="20" rx="6" ry="13" fill="#FFA928" transform="rotate(292.5 50 50)"></ellipse>
+      <ellipse cx="50" cy="20" rx="6" ry="13" fill="#FFA928" transform="rotate(337.5 50 50)"></ellipse>
+      <circle cx="50" cy="50" r="17" fill="#3A2410"></circle>
+      <circle cx="50" cy="50" r="17" fill="none" stroke="#2B1B10" stroke-width="1"></circle>
+      <circle cx="44" cy="44" r="1.6" fill="#5C3D1E"></circle>
+      <circle cx="53" cy="43" r="1.6" fill="#5C3D1E"></circle>
+      <circle cx="58" cy="50" r="1.6" fill="#5C3D1E"></circle>
+      <circle cx="52" cy="57" r="1.6" fill="#5C3D1E"></circle>
+      <circle cx="44" cy="55" r="1.6" fill="#5C3D1E"></circle>
+      <circle cx="41" cy="49" r="1.6" fill="#5C3D1E"></circle>
+      <circle cx="50" cy="50" r="1.6" fill="#5C3D1E"></circle>
+    </g>
+  </symbol>
+</svg>
+
+<div class="sunflower-field" aria-hidden="true">
+  <svg class="deco deco-1" viewBox="0 0 100 100"><use href="#sunflower"></use></svg>
+  <svg class="deco deco-2" viewBox="0 0 100 100"><use href="#sunflower"></use></svg>
+  <svg class="deco deco-4" viewBox="0 0 100 100"><use href="#sunflower"></use></svg>
+</div>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">for people who dislike exercise</div>
+    <h1>2-Minute <span>Mover</span> <svg class="header-flower"><use href="#sunflower"></use></svg></h1>
+    <p class="tagline">No workouts. No guilt. Just two minutes, then you're done.</p>
+  </header>
+
+  <div class="card-frame">
+    <svg class="card-deco tl" viewBox="0 0 100 100"><use href="#sunflower"></use></svg>
+    <svg class="card-deco tr" viewBox="0 0 100 100"><use href="#sunflower"></use></svg>
+    <svg class="card-deco bl" viewBox="0 0 100 100"><use href="#sunflower"></use></svg>
+    <svg class="card-deco br" viewBox="0 0 100 100"><use href="#sunflower"></use></svg>
+
+    <div class="card">
+    <div class="celebrate-text" id="celebrateText">Nice. That counts. 🎉</div>
+
+    <div class="blob-stage" id="blobStage">
+      <svg class="blob-svg" id="blobSvg" viewBox="0 0 200 200">
+        <path id="blobPath" d="M52,-58C67,-49,78,-31,81,-11C84,9,78,32,63,47C48,62,25,70,1,70C-23,69,-46,60,-59,43C-72,26,-76,2,-70,-19C-64,-40,-49,-58,-31,-67C-13,-76,9,-76,52,-58Z" transform="translate(100 100)"></path>
+      </svg>
+      <div class="blob-content">
+        <div class="timer-display" id="timerDisplay">2:00</div>
+        <div class="timer-sub" id="timerSub">ready when you are</div>
+      </div>
+    </div>
+
+    <div class="challenge-box">
+      <div class="challenge-label">your challenge</div>
+      <div class="challenge-text" id="challengeText">Tap below for a random move</div>
+    </div>
+
+    <div class="motivation-text" id="motivationText">&nbsp;</div>
+
+    <div class="btn-row" id="btnRow"><button class="btn-main" id="mainBtn">Give Me 2 Minutes</button></div>
+    </div>
+  </div>
+
+  <div class="streak-bar">
+    <div class="streak-item">
+      <div class="streak-num" id="streakNum">0</div>
+      <div class="streak-label">day streak</div>
+    </div>
+    <div class="divider"></div>
+    <div class="streak-item">
+      <div class="streak-num" id="totalNum">0</div>
+      <div class="streak-label">total moves</div>
+    </div>
+    <div class="divider"></div>
+    <div class="streak-item">
+      <div class="streak-num" id="bestNum">0</div>
+      <div class="streak-label">best streak</div>
+    </div>
+  </div>
+
+  <footer>
+    <button class="settings-toggle" id="settingsToggle">⚙ Settings</button>
+    <div class="settings-panel" id="settingsPanel">
+      <div class="settings-row">
+        <label>Age: <span id="ageValue">30</span></label>
+        <input type="range" id="ageSlider" min="10" max="100" value="30" class="age-slider">
+      </div>
+      <div class="settings-row">
+        <label>Any of these apply?</label>
+        <div class="health-row">
+          <label class="health-check"><input type="checkbox" id="kneeCheck"> Bad knees</label>
+          <label class="health-check"><input type="checkbox" id="backCheck"> Bad back</label>
+        </div>
+      </div>
+      <div class="settings-row">
+        <label>Session length</label>
+        <div class="length-options" id="lengthOptions">
+          <div class="chip" data-len="60">1 min</div>
+          <div class="chip selected" data-len="120">2 min</div>
+          <div class="chip" data-len="300">5 min</div>
+        </div>
+      </div>
+      <div class="settings-row">
+        <label>Movement types (skip what you dislike)</label>
+        <div class="chip-group" id="categoryChips">
+          <div class="chip selected" data-cat="jump">Jumping</div>
+          <div class="chip selected" data-cat="floor">Floor work</div>
+          <div class="chip selected" data-cat="stretch">Stretching</div>
+          <div class="chip selected" data-cat="silly">Silly / dance</div>
+          <div class="chip selected" data-cat="stand">Standing only</div>
+        </div>
+        <div class="auto-note" id="autoNote"></div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+  const challenges = [
+    { text: "20 jumping jacks, any speed you like", cat: "jump", risk: ["knee"] },
+    { text: "March in place like you're late for something", cat: "jump", risk: ["knee"] },
+    { text: "Jump rope motion — no rope required", cat: "jump", risk: ["knee"] },
+    { text: "Wall sit while you check your phone", cat: "stand", risk: ["knee"] },
+    { text: "Stand up, sit down, repeat until it's mildly annoying", cat: "stand", risk: ["knee"] },
+    { text: "Calf raises while you wait for the kettle", cat: "stand", risk: [] },
+    { text: "Slow-motion boxing at an invisible enemy", cat: "silly", risk: [] },
+    { text: "Dance like nobody's watching, because nobody is", cat: "silly", risk: [] },
+    { text: "Air guitar solo, full commitment required", cat: "silly", risk: [] },
+    { text: "Robot walk across the room and back", cat: "silly", risk: [] },
+    { text: "10 push-ups against a wall, counter, or floor", cat: "floor", risk: [] },
+    { text: "Crawl across the floor like you're avoiding lasers", cat: "floor", risk: ["knee"] },
+    { text: "Plank for as long as you can, then a little longer", cat: "floor", risk: ["back"] },
+    { text: "Sit-to-stand from the floor, 8 times", cat: "floor", risk: ["knee"] },
+    { text: "Touch your toes, hold, breathe like you mean it", cat: "stretch", risk: ["back"] },
+    { text: "Slow neck rolls, both directions", cat: "stretch", risk: [] },
+    { text: "Big arm circles until your shoulders wake up", cat: "stretch", risk: [] },
+    { text: "Deep lunges, alternating sides", cat: "stretch", risk: ["knee"] }
+  ];
+
+  const motivations = [
+    "You can do this!",
+    "Almost there!",
+    "Bare minimum, maximum win.",
+    "This counts. Really.",
+    "Keep going, you're doing it!",
+    "Two minutes is nothing. You've got this.",
+    "Future you says thanks.",
+    "Still going. Look at you."
+  ];
+
+  let sessionLength = 120;
+  let timeLeft = sessionLength;
+  let timerInterval = null;
+  let motivationInterval = null;
+  let running = false;
+  let selectedCategories = new Set(["jump","floor","stretch","silly","stand"]);
+
+  let streak = 0;
+  let totalMoves = 0;
+  let bestStreak = 0;
+
+  const timerDisplay = document.getElementById('timerDisplay');
+  const timerSub = document.getElementById('timerSub');
+  const challengeText = document.getElementById('challengeText');
+  const motivationText = document.getElementById('motivationText');
+  const mainBtn = document.getElementById('mainBtn');
+  const btnRow = document.getElementById('btnRow');
+  const blobStage = document.getElementById('blobStage');
+  const celebrateText = document.getElementById('celebrateText');
+  const streakNum = document.getElementById('streakNum');
+  const totalNum = document.getElementById('totalNum');
+  const bestNum = document.getElementById('bestNum');
+
+  function formatTime(s){
+    const m = Math.floor(s/60);
+    const sec = s%60;
+    return m + ":" + (sec < 10 ? "0" : "") + sec;
+  }
+
+  function jumpMultiplier(age){
+    // Sliding scale: age 10 -> 3x weight on jump moves, tapering to 1x by age 30, normal 30-49
+    if (age <= 10) return 3;
+    if (age < 30) return 3 - ((age - 10) / 20) * 2;
+    return 1;
+  }
+
+  function getExclusionTags(){
+    const tags = new Set();
+    if (kneeCheck.checked){
+      tags.add('knee');
+    }
+    if (backCheck.checked){
+      tags.add('back');
+    }
+    return tags;
+  }
+
+  function isMoveExcluded(c, exclusionTags){
+    return c.risk.some(r => exclusionTags.has(r));
+  }
+
+  function isCategoryFullyExcluded(cat, exclusionTags){
+    const inCat = challenges.filter(c => c.cat === cat);
+    return inCat.every(c => isMoveExcluded(c, exclusionTags));
+  }
+
+  function pickChallenge(){
+    const exclusionTags = getExclusionTags();
+    const pool = challenges.filter(c => selectedCategories.has(c.cat) && !isMoveExcluded(c, exclusionTags));
+    const usable = pool.length ? pool : challenges.filter(c => !isMoveExcluded(c, exclusionTags));
+    const finalPool = usable.length ? usable : challenges;
+
+    // Weighted random pick — jump moves get boosted weight for younger ages
+    const mult = jumpMultiplier(userAge);
+    const weights = finalPool.map(c => c.cat === 'jump' ? mult : 1);
+    const totalWeight = weights.reduce((a,b) => a+b, 0);
+    let r = Math.random() * totalWeight;
+    for (let i = 0; i < finalPool.length; i++){
+      r -= weights[i];
+      if (r <= 0) return finalPool[i];
+    }
+    return finalPool[finalPool.length - 1];
+  }
+
+  function updateAutoFilters(){
+    const exclusionTags = getExclusionTags();
+
+    document.querySelectorAll('#categoryChips .chip').forEach(chip => {
+      const cat = chip.dataset.cat;
+      if (isCategoryFullyExcluded(cat, exclusionTags)){
+        chip.classList.add('disabled');
+      } else {
+        chip.classList.remove('disabled');
+      }
+    });
+
+    const notes = [];
+    if (kneeCheck.checked){
+      notes.push("Knee-stressing moves (jumping, lunges, wall sits, crawling) are filtered out.");
+    }
+    if (backCheck.checked){
+      notes.push("Back-stressing moves (planks, toe touches) are filtered out.");
+    }
+    if (userAge > 10 && userAge < 30 && !exclusionTags.has('knee')) {
+      notes.push("Jumping moves are boosted for your age group.");
+    }
+    autoNote.textContent = notes.join(' ');
+  }
+
+  function renderStats(){
+    streakNum.textContent = streak;
+    totalNum.textContent = totalMoves;
+    bestNum.textContent = bestStreak;
+  }
+
+  function setChallenge(){
+    const c = pickChallenge();
+    challengeText.textContent = c.text;
+  }
+
+  function startSession(){
+    running = true;
+    timeLeft = sessionLength;
+    timerDisplay.textContent = formatTime(timeLeft);
+    timerSub.textContent = "go";
+    blobStage.classList.add('active');
+    celebrateText.style.display = 'none';
+
+    btnRow.innerHTML = '<button class="btn-secondary" id="rerollBtn">🎲 Different move</button><button class="btn-secondary" id="stopBtn">Stop</button>';
+    document.getElementById('rerollBtn').addEventListener('click', () => setChallenge());
+    document.getElementById('stopBtn').addEventListener('click', stopSession);
+
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      timerDisplay.textContent = formatTime(timeLeft);
+      if (timeLeft <= 0){
+        finishSession();
+      }
+    }, 1000);
+
+    motivationInterval = setInterval(() => {
+      motivationText.style.opacity = 0;
+      setTimeout(() => {
+        motivationText.textContent = motivations[Math.floor(Math.random()*motivations.length)];
+        motivationText.style.opacity = 1;
+      }, 300);
+    }, 4000);
+
+    motivationText.textContent = motivations[0];
+  }
+
+  function stopSession(){
+    clearInterval(timerInterval);
+    clearInterval(motivationInterval);
+    running = false;
+    blobStage.classList.remove('active');
+    timerDisplay.textContent = formatTime(sessionLength);
+    timerSub.textContent = "ready when you are";
+    motivationText.innerHTML = "&nbsp;";
+    challengeText.textContent = "Tap below for a random move";
+    resetMainButton();
+  }
+
+  function finishSession(){
+    clearInterval(timerInterval);
+    clearInterval(motivationInterval);
+    running = false;
+    blobStage.classList.remove('active');
+    timerSub.textContent = "done!";
+    motivationText.innerHTML = "&nbsp;";
+    celebrateText.style.display = 'block';
+
+    streak += 1;
+    totalMoves += 1;
+    if (streak > bestStreak) bestStreak = streak;
+    renderStats();
+
+    resetMainButton();
+  }
+
+  function resetMainButton(){
+    btnRow.innerHTML = '<button class="btn-main" id="mainBtn">Give Me ' + Math.round(sessionLength/60) + ' Minute' + (sessionLength===60?'':'s') + '</button>';
+    document.getElementById('mainBtn').addEventListener('click', () => {
+      setChallenge();
+      startSession();
+    });
+  }
+
+  resetMainButton();
+  renderStats();
+
+  // Settings toggle
+  document.getElementById('settingsToggle').addEventListener('click', () => {
+    document.getElementById('settingsPanel').classList.toggle('open');
+  });
+
+  // Age slider
+  let userAge = 30;
+  const ageSlider = document.getElementById('ageSlider');
+  const ageValue = document.getElementById('ageValue');
+  const kneeCheck = document.getElementById('kneeCheck');
+  const backCheck = document.getElementById('backCheck');
+  const autoNote = document.getElementById('autoNote');
+
+  ageSlider.addEventListener('input', () => {
+    userAge = parseInt(ageSlider.value, 10);
+    ageValue.textContent = userAge;
+    updateAutoFilters();
+  });
+
+  kneeCheck.addEventListener('change', updateAutoFilters);
+  backCheck.addEventListener('change', updateAutoFilters);
+
+  updateAutoFilters();
+
+  // Length options
+  document.querySelectorAll('#lengthOptions .chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('#lengthOptions .chip').forEach(c => c.classList.remove('selected'));
+      chip.classList.add('selected');
+      sessionLength = parseInt(chip.dataset.len, 10);
+      if (!running){
+        timeLeft = sessionLength;
+        timerDisplay.textContent = formatTime(timeLeft);
+        resetMainButton();
+      }
+    });
+  });
+
+  // Category chips
+  document.querySelectorAll('#categoryChips .chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      if (chip.classList.contains('disabled')) return;
+      const cat = chip.dataset.cat;
+      if (selectedCategories.has(cat)){
+        if (selectedCategories.size > 1){
+          selectedCategories.delete(cat);
+          chip.classList.remove('selected');
+        }
+      } else {
+        selectedCategories.add(cat);
+        chip.classList.add('selected');
+      }
+    });
+  });
+</script>
+
+
+
+</body></html>
